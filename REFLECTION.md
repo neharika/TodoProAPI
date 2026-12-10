@@ -89,3 +89,27 @@ I learned how authentication, database operations, API endpoints, automated test
 More importantly, I gained experience troubleshooting environment issues and validating an application independently.
 
 My biggest takeaway is that using AI effectively requires asking precise questions, understanding the generated code and verifying every important result.
+
+
+### Authentication Technology Choices
+
+The assignment specified Passlib with bcrypt for password hashing and python-jose for JWT handling. I chose alternative libraries intentionally:
+
+- **Password hashing — pwdlib with Argon2:** I selected Argon2 because it is a modern, memory-hard password hashing algorithm. I used `PasswordHash.recommended()` to apply a recommended hashing configuration rather than implementing password hashing manually.
+- **JWT handling — PyJWT:** I selected PyJWT for token creation and verification. The implementation uses HS256 signing, a 30-minute token expiration, and the user's ID in the token's `sub` claim.
+
+These choices preserve the required authentication behaviour while using a different implementation stack.
+
+### Preventing User Enumeration
+
+The login endpoint returns the same HTTP 401 response and generic message — `Invalid email or password` — for both an unknown email address and an incorrect password.
+
+This avoids revealing whether an account exists through differences in the API response.
+
+The authentication test suite includes separate tests for incorrect passwords and unknown email addresses to verify this behaviour.
+
+The protected TODO endpoints also return a generic 401 response when authentication is missing, invalid, or expired. A user whose ID in the token does not correspond to an existing account is also rejected.
+
+### Backward-Compatible Authentication Routes
+
+The API exposes `/signup` and `/login` as the canonical authentication endpoints specified in the assignment. I retained `/auth/register` and `/auth/login` as backward-compatible aliases so that existing clients and tests using the earlier route structure continue to work.

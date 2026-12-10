@@ -83,6 +83,20 @@ def test_login_wrong_password(client):
     assert response.status_code == 401
     assert response.json()["detail"] == "Invalid email or password"
 
+
+def test_login_unknown_email(client):
+    response = client.post(
+        "/auth/login",
+        json={
+            "email": "unknown@example.com",
+            "password": "TestPass123",
+        },
+    )
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid email or password"
+
+
 def test_register_invalid_email(client):
     response = client.post(
         "/auth/register",

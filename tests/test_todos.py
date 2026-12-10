@@ -673,3 +673,32 @@ def test_user_cannot_update_or_delete_another_users_todo(client):
 
     assert verify_response.status_code == 200
     assert verify_response.json()["title"] == "Owner's private task"
+
+
+def test_get_nonexistent_todo(client):
+    client.post(
+        "/auth/register",
+        json={
+            "email": "missingget@example.com",
+            "password": "TestPass123",
+        },
+    )
+
+    login_response = client.post(
+        "/auth/login",
+        json={
+            "email": "missingget@example.com",
+            "password": "TestPass123",
+        },
+    )
+
+    token = login_response.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.get(
+        "/todos/999",
+        headers=headers,
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "TODO not found"

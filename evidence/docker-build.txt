@@ -17,52 +17,52 @@
 #2 DONE 1.2s
 
 #4 [internal] load metadata for docker.io/library/python:3.13-slim
-#4 DONE 1.6s
+#4 DONE 1.7s
 
 #5 [internal] load .dockerignore
 #5 transferring context: 156B done
 #5 DONE 0.0s
 
-#6 FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af
-#6 resolve ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af done
+#6 [builder 1/7] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#6 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done
 #6 DONE 0.0s
 
-#7 [builder 1/7] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
-#7 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 done
+#7 FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af
+#7 resolve ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af 0.0s done
 #7 DONE 0.0s
 
 #8 [internal] load build context
 #8 transferring context: 1.60kB done
 #8 DONE 0.0s
 
-#9 [runtime 4/6] COPY --from=builder --chown=appuser:appuser /app/.venv /app/.venv
+#9 [builder 7/7] RUN uv sync --frozen --no-dev
 #9 CACHED
 
-#10 [builder 4/7] COPY pyproject.toml uv.lock ./
+#10 [builder 6/7] COPY src/ ./src/
 #10 CACHED
 
-#11 [builder 7/7] RUN uv sync --frozen --no-dev
+#11 [runtime 2/6] WORKDIR /app
 #11 CACHED
 
-#12 [runtime 5/6] COPY --from=builder --chown=appuser:appuser /app/src /app/src
+#12 [builder 5/7] RUN uv sync --frozen --no-dev --no-install-project
 #12 CACHED
 
-#13 [builder 2/7] COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /bin/
+#13 [runtime 3/6] RUN useradd --create-home --uid 10001 appuser
 #13 CACHED
 
-#14 [builder 5/7] RUN uv sync --frozen --no-dev --no-install-project
+#14 [builder 4/7] COPY pyproject.toml uv.lock ./
 #14 CACHED
 
-#15 [runtime 3/6] RUN useradd --create-home --uid 10001 appuser
+#15 [runtime 4/6] COPY --from=builder --chown=appuser:appuser /app/.venv /app/.venv
 #15 CACHED
 
-#16 [builder 3/7] WORKDIR /app
+#16 [builder 2/7] COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /bin/
 #16 CACHED
 
-#17 [runtime 2/6] WORKDIR /app
+#17 [runtime 5/6] COPY --from=builder --chown=appuser:appuser /app/src /app/src
 #17 CACHED
 
-#18 [builder 6/7] COPY src/ ./src/
+#18 [builder 3/7] WORKDIR /app
 #18 CACHED
 
 #19 [runtime 6/6] RUN mkdir -p /app/data && chown appuser:appuser /app/data
@@ -72,8 +72,8 @@
 #20 exporting layers done
 #20 exporting manifest sha256:af0f2b76152ffeea6b5c468aa8841353e1da1ae4fc184384ead83ec6763a85e8 done
 #20 exporting config sha256:147aa430c0066c8804aaf80d3c3aa280fc79f9f0140909b3255b09e81236f68a done
-#20 exporting attestation manifest sha256:82bb7f0f71f4a49d470cf540f16938f28643bb3fb0e246d9eb7d98c303d5eca4 done
-#20 exporting manifest list sha256:b61ebca9ff1fcf781bc61e2153007a9eb70a5827b95f3069d0113c53dcfd59a4 done
+#20 exporting attestation manifest sha256:a9ba6b68846bc444e87b1f3d3e55383838b7b81ef08fa7791dbdb2aa7b7dcbfc done
+#20 exporting manifest list sha256:745235385012174c4742361aa67b4572ab1585765b3adc6eff1f9d186e74ca04 done
 #20 naming to docker.io/library/todo-api:latest done
 #20 unpacking to docker.io/library/todo-api:latest done
 #20 DONE 0.0s

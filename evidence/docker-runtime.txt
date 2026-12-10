@@ -1,0 +1,19 @@
+=== Docker Runtime Verification ===
+
+=== Container Status ===
+CONTAINER ID   IMAGE             COMMAND                  CREATED         STATUS         PORTS                                         NAMES
+0c96854fa02d   todo-api:latest   "uvicorn todo_api.ma…"   2 minutes ago   Up 2 minutes   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   todopro-container
+
+=== Health Endpoint ===
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100    20  100    20    0     0   5356      0 --:--:-- --:--:-- --:--:--  6666
+HTTP/1.1 200 OK
+date: Thu, 10 Dec 2026 21:00:03 GMT
+server: uvicorn
+content-length: 20
+content-type: application/json
+
+{"status":"healthy"}
+=== OpenAPI Endpoint Status ===
+HTTP Status: 200

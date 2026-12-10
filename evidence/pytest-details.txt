@@ -1,0 +1,35 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /Users/neharika/Python_Projects/TodoProAPI/todo-api/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/neharika/Python_Projects/TodoProAPI/todo-api
+configfile: pyproject.toml
+plugins: cov-7.1.0, anyio-4.16.0
+collecting ... collected 25 items
+
+tests/test_auth.py::test_register_user PASSED                            [  4%]
+tests/test_auth.py::test_register_duplicate_email PASSED                 [  8%]
+tests/test_auth.py::test_login_success PASSED                            [ 12%]
+tests/test_auth.py::test_login_wrong_password PASSED                     [ 16%]
+tests/test_auth.py::test_login_unknown_email PASSED                      [ 20%]
+tests/test_auth.py::test_register_invalid_email PASSED                   [ 24%]
+tests/test_auth.py::test_register_short_password PASSED                  [ 28%]
+tests/test_main.py::test_health_check PASSED                             [ 32%]
+tests/test_todos.py::test_create_todo_with_valid_token PASSED            [ 36%]
+tests/test_todos.py::test_create_todo_without_token PASSED               [ 40%]
+tests/test_todos.py::test_create_todo_with_invalid_token PASSED          [ 44%]
+tests/test_todos.py::test_list_todos PASSED                              [ 48%]
+tests/test_todos.py::test_get_single_todo PASSED                         [ 52%]
+tests/test_todos.py::test_update_todo PASSED                             [ 56%]
+tests/test_todos.py::test_delete_todo PASSED                             [ 60%]
+tests/test_todos.py::test_user_cannot_access_another_users_todo PASSED   [ 64%]
+tests/test_todos.py::test_filter_todos_by_completion_status PASSED       [ 68%]
+tests/test_todos.py::test_paginate_todos PASSED                          [ 72%]
+tests/test_todos.py::test_sort_todos_by_title PASSED                     [ 76%]
+tests/test_todos.py::test_update_nonexistent_todo PASSED                 [ 80%]
+tests/test_todos.py::test_delete_nonexistent_todo PASSED                 [ 84%]
+tests/test_todos.py::test_create_todo_with_empty_title PASSED            [ 88%]
+tests/test_todos.py::test_invalid_pagination_values PASSED               [ 92%]
+tests/test_todos.py::test_user_cannot_update_or_delete_another_users_todo PASSED [ 96%]
+tests/test_todos.py::test_get_nonexistent_todo PASSED                    [100%]
+
+============================== 25 passed in 1.75s ==============================
