@@ -2,11 +2,11 @@
 
 ## 1. Time Tracking
 
-Total estimated active development time: **4.5 hours**
+Total estimated active development time with AI assistance: **4.5 hours**.
 
 The time below is reconstructed retrospectively from my work history and conversation timestamps. It is not exact stopwatch data.
 
-| Date | Time spent | AI usage |
+| Date | Estimated time | AI usage |
 |---|---:|---|
 | 8 December 2026 | 1 hour | Project setup, environment configuration and implementation guidance |
 | 9 December 2026 | 1.5 hours | API development, authentication, CRUD functionality and debugging |
@@ -15,17 +15,18 @@ The time below is reconstructed retrospectively from my work history and convers
 
 ### Estimated time by development phase
 
-| Phase | Estimated time | AI usage |
+| Phase | Estimated AI-assisted time | How AI was used |
 |---|---:|---|
-| Project setup and environment | 0.5 hours | Project structure, dependencies and `uv` |
-| Database models and authentication | 0.75 hours | SQLAlchemy, Pydantic, password hashing and JWT |
-| TODO CRUD endpoints | 0.75 hours | Endpoint implementation and debugging |
-| Automated testing and coverage | 0.75 hours | Test cases, debugging and coverage analysis |
-| Docker setup and deployment | 0.75 hours | Dockerfile, build and container troubleshooting |
-| Documentation and GitHub | 1 hour | README, CLAUDE.md, Git and submission |
+| Project setup and environment | 0.5 hours | Project structure, dependencies and uv configuration |
+| Database models and schemas | 0.5 hours | SQLAlchemy models and Pydantic schemas |
+| Authentication | 0.5 hours | Password hashing, JWT creation and verification |
+| TODO CRUD endpoints | 0.75 hours | Endpoint implementation, ownership checks and debugging |
+| Automated testing and coverage | 0.75 hours | Test-case generation, debugging and coverage analysis |
+| Docker setup and deployment | 0.5 hours | Dockerfile creation, image builds and container troubleshooting |
+| README and documentation | 1 hour | README, CLAUDE.md, reflection, Git and submission evidence |
 | **Total** | **4.5 hours** | |
 
-*Phase allocations are approximate estimates, not separately recorded durations.*
+*Phase allocations are retrospective estimates. They are not separately recorded stopwatch durations.*
 
 ## 2. What AI Was Great At
 
@@ -39,26 +40,28 @@ The time below is reconstructed retrospectively from my work history and convers
 ## 3. What AI Struggled With
 
 - Some instructions initially assumed I was running commands from the project directory when I was actually in its parent directory.
-- Environment-specific issues, such as missing PATH entries for `uv` and Docker credential helpers, required additional troubleshooting.
+- Environment-specific issues, such as missing PATH entries for uv and Docker credential helpers, required additional troubleshooting.
 - Some guidance needed to be checked against actual terminal output.
-- The initial implementation used `/auth/register` and `/auth/login`, while the assignment specified `/signup` and `/login`. This mismatch was identified during review and requires correction.
+- The initial implementation used `/auth/register` and `/auth/login`, while the assignment specified `/signup` and `/login`. This mismatch was subsequently corrected by exposing `/signup` and `/login` as canonical routes while retaining the earlier routes as backward-compatible aliases.
 
 ## 4. Things I Had to Manually Fix or Verify
 
 - Corrected terminal navigation and environment configuration.
-- Fixed PATH issues for `uv` and Docker.
+- Fixed PATH issues for uv and Docker.
 - Corrected the `.gitignore` pattern so generated `.egg-info` files would not be committed.
 - Verified that `.env`, `.venv` and local database files were excluded from Git.
 - Troubleshot Docker's credential-helper configuration.
 - Ran the test suite and checked the coverage report.
 - Built and ran the Docker container.
-- Tested the API through Swagger UI.
+- Tested the API through Swagger UI and curl.
 - Verified that TODO data persisted after restarting the container.
+- Added tests for unknown-email login and retrieval of a nonexistent TODO after reviewer feedback.
+- Saved test, coverage, Docker build and runtime verification evidence.
 
 ## 5. My Speed vs. Estimate
 
 - Estimated time without AI: **12 hours**.
-- Actual estimated time with AI: **4.5 hours**.
+- Estimated time with AI: **4.5 hours**.
 - Estimated speedup: **2.67x**.
 
 Calculation:
@@ -90,8 +93,7 @@ More importantly, I gained experience troubleshooting environment issues and val
 
 My biggest takeaway is that using AI effectively requires asking precise questions, understanding the generated code and verifying every important result.
 
-
-### Authentication Technology Choices
+## 8. Authentication Technology Choices
 
 The assignment specified Passlib with bcrypt for password hashing and python-jose for JWT handling. I chose alternative libraries intentionally:
 
@@ -100,7 +102,7 @@ The assignment specified Passlib with bcrypt for password hashing and python-jos
 
 These choices preserve the required authentication behaviour while using a different implementation stack.
 
-### Preventing User Enumeration
+## 9. Preventing User Enumeration
 
 The login endpoint returns the same HTTP 401 response and generic message — `Invalid email or password` — for both an unknown email address and an incorrect password.
 
@@ -108,8 +110,16 @@ This avoids revealing whether an account exists through differences in the API r
 
 The authentication test suite includes separate tests for incorrect passwords and unknown email addresses to verify this behaviour.
 
-The protected TODO endpoints also return a generic 401 response when authentication is missing, invalid, or expired. A user whose ID in the token does not correspond to an existing account is also rejected.
+The protected TODO endpoints also return a generic 401 response when authentication is missing, invalid or expired. A user whose ID in the token does not correspond to an existing account is also rejected.
 
-### Backward-Compatible Authentication Routes
+## 10. Backward-Compatible Authentication Routes
 
 The API exposes `/signup` and `/login` as the canonical authentication endpoints specified in the assignment. I retained `/auth/register` and `/auth/login` as backward-compatible aliases so that existing clients and tests using the earlier route structure continue to work.
+
+## 11. Python Version
+
+The assignment specified Python 3.12. I chose Python 3.13.18 to develop and validate the application using a newer Python runtime.
+
+The project was developed and tested using Python 3.13.18, including the automated test suite and Docker deployment.
+
+I acknowledge that I did not separately validate compatibility with Python 3.12. The Dockerfile also uses Python 3.13 to maintain consistency between the development and deployment environments.
