@@ -1,0 +1,28 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/neharika/Python_Projects/TodoProAPI/todo-api
+configfile: pyproject.toml
+plugins: cov-7.1.0, anyio-4.16.0
+collected 23 items
+
+tests/test_auth.py ......                                                [ 26%]
+tests/test_main.py .                                                     [ 30%]
+tests/test_todos.py ................                                     [100%]
+
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.13.18-final-0 _______________
+
+Name                               Stmts   Miss  Cover
+------------------------------------------------------
+src/todo_api/__init__.py               0      0   100%
+src/todo_api/auth.py                  43      3    93%
+src/todo_api/db.py                    12      4    67%
+src/todo_api/main.py                  11      0   100%
+src/todo_api/models.py                20      0   100%
+src/todo_api/routers/__init__.py       0      0   100%
+src/todo_api/routers/auth.py          26      0   100%
+src/todo_api/routers/todos.py         50      0   100%
+src/todo_api/schemas.py               32      0   100%
+------------------------------------------------------
+TOTAL                                194      7    96%
+============================== 23 passed in 2.22s ==============================

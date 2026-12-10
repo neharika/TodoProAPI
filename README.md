@@ -158,7 +158,7 @@ Access tokens expire after 30 minutes.
 ### 1. Register a user
 
 ```bash
-curl -X POST http://localhost:8000/auth/register \
+curl -X POST http://localhost:8000/signup \
   -H "Content-Type: application/json" \
   -d '{
     "email": "user@example.com",
@@ -169,7 +169,7 @@ curl -X POST http://localhost:8000/auth/register \
 ### 2. Login
 
 ```bash
-curl -X POST http://localhost:8000/auth/login \
+curl -X POST http://localhost:8000/login \
   -H "Content-Type: application/json" \
   -d '{
     "email": "user@example.com",
