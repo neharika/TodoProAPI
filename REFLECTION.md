@@ -1,0 +1,91 @@
+# Reflection – TodoPro API
+
+## 1. Time Tracking
+
+Total estimated active development time: **4.5 hours**
+
+The time below is reconstructed retrospectively from my work history and conversation timestamps. It is not exact stopwatch data.
+
+| Date | Time spent | AI usage |
+|---|---:|---|
+| 8 December 2026 | 1 hour | Project setup, environment configuration and implementation guidance |
+| 9 December 2026 | 1.5 hours | API development, authentication, CRUD functionality and debugging |
+| 10 December 2026 | 2 hours | Testing, coverage verification, Docker deployment, documentation and GitHub |
+| **Total** | **4.5 hours** | |
+
+### Estimated time by development phase
+
+| Phase | Estimated time | AI usage |
+|---|---:|---|
+| Project setup and environment | 0.5 hours | Project structure, dependencies and `uv` |
+| Database models and authentication | 0.75 hours | SQLAlchemy, Pydantic, password hashing and JWT |
+| TODO CRUD endpoints | 0.75 hours | Endpoint implementation and debugging |
+| Automated testing and coverage | 0.75 hours | Test cases, debugging and coverage analysis |
+| Docker setup and deployment | 0.75 hours | Dockerfile, build and container troubleshooting |
+| Documentation and GitHub | 1 hour | README, CLAUDE.md, Git and submission |
+| **Total** | **4.5 hours** | |
+
+*Phase allocations are approximate estimates, not separately recorded durations.*
+
+## 2. What AI Was Great At
+
+- Breaking a large assignment into smaller, manageable development tasks.
+- Generating initial FastAPI code, SQLAlchemy models, Pydantic schemas and API routes.
+- Explaining concepts such as JWT authentication, password hashing, ASGI servers, Docker and dependency injection.
+- Helping create automated tests for authentication, CRUD operations, validation and user-specific access.
+- Reviewing code and explaining errors.
+- Creating a multi-stage Dockerfile and guiding container deployment.
+
+## 3. What AI Struggled With
+
+- Some instructions initially assumed I was running commands from the project directory when I was actually in its parent directory.
+- Environment-specific issues, such as missing PATH entries for `uv` and Docker credential helpers, required additional troubleshooting.
+- Some guidance needed to be checked against actual terminal output.
+- The initial implementation used `/auth/register` and `/auth/login`, while the assignment specified `/signup` and `/login`. This mismatch was identified during review and requires correction.
+
+## 4. Things I Had to Manually Fix or Verify
+
+- Corrected terminal navigation and environment configuration.
+- Fixed PATH issues for `uv` and Docker.
+- Corrected the `.gitignore` pattern so generated `.egg-info` files would not be committed.
+- Verified that `.env`, `.venv` and local database files were excluded from Git.
+- Troubleshot Docker's credential-helper configuration.
+- Ran the test suite and checked the coverage report.
+- Built and ran the Docker container.
+- Tested the API through Swagger UI.
+- Verified that TODO data persisted after restarting the container.
+
+## 5. My Speed vs. Estimate
+
+- Estimated time without AI: **12 hours**.
+- Actual estimated time with AI: **4.5 hours**.
+- Estimated speedup: **2.67x**.
+
+Calculation:
+
+`12 / 4.5 = 2.67x`
+
+The 12-hour solo estimate is my retrospective estimate of the time needed without AI assistance, not a measured benchmark.
+
+AI reduced the time required to research documentation, write boilerplate code and troubleshoot unfamiliar concepts. However, I still needed to understand the implementation, execute commands, inspect errors and verify results.
+
+## 6. What I Would Do Differently Next Time
+
+- Track time separately for each development phase from the beginning.
+- Convert assignment requirements into a checklist before writing code.
+- Ask AI to map every required endpoint against the assignment before implementation.
+- Work in smaller steps and test each component before moving forward.
+- Ask AI to explain important code blocks so I can confidently discuss them in an interview.
+- Run the complete test suite and Docker build before considering the project finished.
+- Save important terminal outputs and validation results as evidence.
+- Review the final GitHub repository against the assignment checklist before submission.
+
+## 7. Key Learning
+
+This project taught me that AI can accelerate software development, but it does not replace understanding, testing or verification.
+
+I learned how authentication, database operations, API endpoints, automated testing and Docker deployment fit together in a working application.
+
+More importantly, I gained experience troubleshooting environment issues and validating an application independently.
+
+My biggest takeaway is that using AI effectively requires asking precise questions, understanding the generated code and verifying every important result.

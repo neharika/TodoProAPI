@@ -1,9 +1,9 @@
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+
 from todo_api.db import get_db
 from todo_api.models import User
-from fastapi.security import OAuth2PasswordRequestForm
-
 from todo_api.auth import (
     create_access_token,
     hash_password,
@@ -16,14 +16,17 @@ from todo_api.schemas import (
     UserResponse,
 )
 
-router = APIRouter(
-    prefix="/auth",
-    tags=["Authentication"],
-)
+router = APIRouter(tags=["Authentication"])
 
 
+# Register a new user
 @router.post(
-    "/register",
+    "/signup",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+@router.post(
+    "/auth/register",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
 )
@@ -57,7 +60,9 @@ def register_user(
     return new_user
 
 
+# Authenticate an existing user
 @router.post("/login", response_model=TokenResponse)
+@router.post("/auth/login", response_model=TokenResponse)
 def login_user(
     login_data: LoginRequest,
     db: Session = Depends(get_db),

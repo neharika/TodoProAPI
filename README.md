@@ -115,12 +115,16 @@ The API will be available at:
 
 ## API Endpoints
 
+
 ### Authentication
 
 | Method | Endpoint | Description | Success |
 |---|---|---|---|
-| POST | `/auth/register` | Register a new user | 201 |
-| POST | `/auth/login` | Authenticate and obtain JWT | 200 |
+| POST | `/signup` | Register a new user (assignment route) | 201 |
+| POST | `/login` | Authenticate and obtain JWT (assignment route) | 200 |
+| POST | `/auth/register` | Backward-compatible registration route | 201 |
+| POST | `/auth/login` | Backward-compatible login route | 200 |
+
 
 ### TODO Management
 
@@ -134,12 +138,14 @@ All TODO endpoints require JWT Bearer authentication.
 | PATCH | `/todos/{todo_id}` | Update a TODO | 200 |
 | DELETE | `/todos/{todo_id}` | Delete a TODO | 204 |
 
+
 ### Authentication Flow
 
-1. Register using `/auth/register`.
-2. Log in using `/auth/login`.
+1. Register using `/signup`.
+2. Log in using `/login`.
 3. Receive a JWT access token.
 4. Include the token in protected requests using:
+
 
 ```text
 Authorization: Bearer YOUR_ACCESS_TOKEN
