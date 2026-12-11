@@ -1,4 +1,7 @@
 
+from todo_api.auth import create_access_token
+
+
 def test_register_user(client):
     response = client.post(
         "/auth/register",
@@ -118,3 +121,27 @@ def test_register_short_password(client):
     )
 
     assert response.status_code == 422
+
+
+def test_protected_endpoint_rejects_valid_token_without_subject(client):
+    token = create_access_token({})
+
+    response = client.get(
+        "/todos/",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid or expired authentication token"
+
+
+def test_protected_endpoint_rejects_token_for_nonexistent_user(client):
+    token = create_access_token({"sub": "999999"})
+
+    response = client.get(
+        "/todos/",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid or expired authentication token"

@@ -126,9 +126,83 @@ I acknowledge that I did not separately validate compatibility with Python 3.12.
 
 ## 12. Agent Build: TODO Tags
 
-The follow-on feature adds reusable, user-owned tags to TODOs. The implementation follows the existing FastAPI, SQLAlchemy, Pydantic, JWT, and pytest patterns. Its specification is in `spec_tags.md`.
+The follow-on agentic build extended the existing FastAPI TODO API with a reusable, user-owned tagging system. The feature specification is documented in `spec_tags.md`.
 
-- **What went well:** the existing ownership/authentication boundaries made the feature scope clear, and the tag CRUD, assignment routes, and tests fit the current project structure.
-- **What needed review:** cross-user access had to be checked for tag listing, assignment, filtering, rename, and deletion, not only for TODO endpoints.
-- **Verification:** see the current pytest run and `tests/test_tags.py`; older coverage and deployment evidence files describe the earlier code state and have not been regenerated for this feature.
-- **Limitation:** the project currently initializes tables with `Base.metadata.create_all`; it does not have Alembic migrations. New tables are created at startup, but there is no versioned upgrade/downgrade path for controlled deployments.
+The feature includes:
+- Creating, listing, updating and deleting user-owned tags.
+- Assigning and removing tags from TODOs.
+- Preventing users from accessing another user's tags or TODOs.
+- Filtering TODOs by multiple tags using AND semantics.
+- Preventing duplicate tag names for the same user through normalized names.
+- Database relationships and migration support.
+
+The implementation was primarily developed with Codex. I used the agent to plan and implement the feature, while independently reviewing its output and validating the important behaviours.
+
+### What went well
+- Codex handled much of the initial implementation, including SQLAlchemy relationships, API routes, schemas and tests.
+- The existing authentication and ownership model provided a useful foundation.
+- The agent helped establish Alembic migration infrastructure.
+- Iterative review allowed the implementation to improve without requiring me to write every component manually.
+
+### What needed review and correction
+- SQLite foreign-key enforcement was initially missing. I identified the issue and had Codex add explicit SQLite foreign-key enforcement.
+- Alembic log messages appeared twice. This was corrected through a small logging configuration change.
+- The initial tests did not cover several important security and error-handling cases.
+- I independently reviewed the migration implementation and tested both populated and empty database downgrade scenarios.
+
+### Verification
+The final verified test results for this build were:
+
+- **41 automated tests passed.**
+- **99% overall statement coverage.**
+- SQLite migration upgrade and empty-database downgrade passed.
+- Downgrade of a populated database was correctly refused.
+- Existing application data and migration version were preserved after the refused downgrade.
+- Database session cleanup was tested under normal and exceptional execution.
+
+PostgreSQL SQL generation was tested, but a live PostgreSQL migration was not independently verified.
+
+## 13. Agentic Development Reflection
+
+### What the agent did well
+- Converted the feature specification into an implementation plan.
+- Generated the initial feature implementation and supporting tests.
+- Handled repetitive API and database code efficiently.
+- Implemented requested corrections during iterative development.
+- Helped establish migration infrastructure and documentation.
+
+### What the agent did poorly
+- The initial implementation missed SQLite foreign-key enforcement.
+- Some important security and error-handling paths were not covered initially.
+- The duplicate Alembic logging configuration required investigation.
+- Agent-reported test results and implementation claims still needed independent verification.
+
+### What I had to take responsibility for
+- Reviewing data relationships and authorization boundaries.
+- Identifying missing database-level protections.
+- Testing migrations against separate temporary databases.
+- Verifying that populated databases were protected from destructive downgrades.
+- Reviewing actual test files rather than relying only on the agent's summaries.
+- Deciding which uncovered branches warranted additional tests.
+
+### What I learned
+
+This build demonstrated that agentic development is more than asking an AI to generate code. A good specification helps the agent work independently, but the developer remains responsible for reviewing architectural decisions, checking security boundaries, reproducing issues and validating results.
+
+I found that Codex was particularly useful for scaffolding, repetitive implementation and test generation. Human review was especially important for database integrity, authorization, migration safety and subtle edge cases.
+
+My biggest takeaway is that **effective agentic development requires a balance between delegation and independent verification.** The goal is not to accept generated code quickly, but to use the agent to accelerate development while retaining responsibility for the quality of the final application.
+
+### Would I use an agent again?
+
+Yes. I would use an agent again for a substantial feature, particularly when working with an existing codebase. However, I would define acceptance criteria more precisely, request focused changes, inspect diffs after each iteration and run independent verification before considering the work complete.
+
+### Tips for future agentic builds
+- Start with a detailed specification and explicit acceptance criteria.
+- Ask the agent to inspect the existing architecture before changing it.
+- Implement and verify features in small increments.
+- Include negative and security-related tests from the beginning.
+- Test migrations against both fresh and populated databases.
+- Review actual source files and Git diffs.
+- Track time separately for specification, implementation, review and polishing.
+- Never treat an agent's statement that something works as a substitute for independent verification.

@@ -49,6 +49,22 @@ def test_tag_validation_conflicts_and_rename(client):
     assert renamed.json()["name"] == "Home"
 
 
+def test_tag_rename_conflict_rolls_back_original_name(client):
+    headers = auth_headers(client, "tag-rename-conflict@example.com")
+    first = client.post("/tags/", json={"name": "Work"}, headers=headers).json()
+    second = client.post("/tags/", json={"name": "Urgent"}, headers=headers).json()
+
+    conflict = client.patch(
+        f"/tags/{first['id']}",
+        json={"name": " urgent "},
+        headers=headers,
+    )
+
+    assert conflict.status_code == 409
+    tags = {tag["id"]: tag["name"] for tag in client.get("/tags/", headers=headers).json()}
+    assert tags == {first["id"]: "Work", second["id"]: "Urgent"}
+
+
 def test_tags_and_assignments_are_isolated_by_user(client):
     owner = auth_headers(client, "tag-owner@example.com")
     other = auth_headers(client, "tag-other@example.com")
@@ -73,6 +89,29 @@ def test_delete_tag_clears_assignments_and_checks_auth(client):
     assert client.get(f"/todos/{todo['id']}", headers=headers).json()["tags"] == []
     assert client.delete("/tags/999", headers=headers).status_code == 404
     assert client.post("/tags/", json={"name": "no auth"}).status_code == 401
+
+
+def test_assignment_and_removal_return_404_for_missing_resources(client):
+    headers = auth_headers(client, "tag-missing-resources@example.com")
+    todo = client.post("/todos/", json={"title": "Owned task"}, headers=headers).json()
+    tag = client.post("/tags/", json={"name": "owned"}, headers=headers).json()
+
+    assign_missing_tag = client.put(
+        f"/todos/{todo['id']}/tags/999999",
+        headers=headers,
+    )
+    remove_from_missing_todo = client.delete(
+        f"/todos/999999/tags/{tag['id']}",
+        headers=headers,
+    )
+    remove_missing_tag = client.delete(
+        f"/todos/{todo['id']}/tags/999999",
+        headers=headers,
+    )
+
+    assert assign_missing_tag.status_code == 404
+    assert remove_from_missing_todo.status_code == 404
+    assert remove_missing_tag.status_code == 404
 
 
 def test_sqlite_foreign_keys_are_enabled(sqlite_engine):
