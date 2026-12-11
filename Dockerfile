@@ -15,6 +15,8 @@ RUN uv sync --frozen --no-dev --no-install-project
 
 # Copy application source
 COPY src/ ./src/
+COPY alembic.ini ./alembic.ini
+COPY alembic/ ./alembic/
 
 # Install the project itself
 RUN uv sync --frozen --no-dev
@@ -30,6 +32,8 @@ RUN useradd --create-home --uid 10001 appuser
 # Copy the virtual environment and application
 COPY --from=builder --chown=appuser:appuser /app/.venv /app/.venv
 COPY --from=builder --chown=appuser:appuser /app/src /app/src
+COPY --from=builder --chown=appuser:appuser /app/alembic /app/alembic
+COPY --from=builder --chown=appuser:appuser /app/alembic.ini /app/alembic.ini
 
 # Use the virtual environment
 ENV PATH="/app/.venv/bin:$PATH"

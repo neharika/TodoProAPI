@@ -17,6 +17,7 @@ A secure, user-specific TODO management REST API built with FastAPI, SQLAlchemy,
 - Automated tests with pytest
 - Dockerized deployment using a multi-stage build
 - Persistent SQLite database storage using Docker volumes
+- Versioned SQLite and PostgreSQL schema migrations with Alembic
 
 ## Technology Stack
 
@@ -52,6 +53,9 @@ todo-api/
 │           ├── tags.py
 │           └── todos.py
 ├── tests/
+├── alembic/
+│   └── versions/
+├── alembic.ini
 ├── .dockerignore
 ├── .gitignore
 ├── .env
@@ -104,7 +108,38 @@ Use the generated value for `SECRET_KEY`.
 
 Never commit your actual `.env` file or secret key to Git.
 
-### 4. Run the application
+### 4. Initialize or adopt the database schema
+
+For a fresh database, create the schema with Alembic before starting the API:
+
+```bash
+uv run alembic upgrade head
+```
+
+Alembic uses `DATABASE_URL` from the environment or `.env`; it defaults to `sqlite:///./todo.db`. Psycopg is included as a project dependency for PostgreSQL URLs such as:
+
+```env
+DATABASE_URL=postgresql+psycopg://user:password@localhost/todopro
+```
+
+Existing databases created by earlier versions may already contain application tables and data. Back up the database and verify that its schema matches the initial migration before recording that baseline:
+
+```bash
+uv run alembic stamp head
+```
+
+`stamp` records the migration revision without creating, dropping, or rewriting application tables. Do not use it on a schema that does not match the initial revision.
+
+For future model changes, create and inspect a revision, then apply it:
+
+```bash
+uv run alembic revision --autogenerate -m "describe the schema change"
+uv run alembic upgrade head
+```
+
+To check the current revision, run `uv run alembic current`. The initial revision's downgrade drops its tables only when they are empty; it refuses to downgrade a populated database to protect application data. Back up databases before applying future downgrades.
+
+### 5. Run the application
 
 ```bash
 uv run uvicorn todo_api.main:app --reload
@@ -307,7 +342,7 @@ Generate a coverage report:
 uv run pytest --cov=todo_api --cov-report=term-missing
 ```
 
-The project test suite has 29 passing tests, including tag CRUD, filtering, assignment, validation, and ownership coverage. The existing coverage evidence predates the tag feature and should be regenerated before citing a current coverage percentage.
+The project test suite includes migration checks for fresh SQLite upgrade/downgrade, safe stamping of an existing populated database, protected downgrade behavior, and PostgreSQL SQL generation. Historical coverage evidence may predate these changes and should be regenerated before citing a current coverage percentage.
 
 ## Docker Deployment
 
@@ -330,6 +365,17 @@ export SECRET_KEY=$(openssl rand -hex 32)
 ```
 
 ### 4. Run the container
+
+For a new volume, apply the migrations before starting the service:
+
+```bash
+docker run --rm \
+  -e SECRET_KEY="$SECRET_KEY" \
+  -v todopro-data:/app/data \
+  todopro-api:1.0 alembic upgrade head
+```
+
+For an existing volume, back it up and verify the full schema matches the initial revision before using `alembic stamp head` instead.
 
 ```bash
 docker run -d \
@@ -372,7 +418,6 @@ The named Docker volume preserves SQLite data across container restarts.
 ## Future Improvements
 
 - PostgreSQL integration for production deployments
-- Alembic database migrations
 - Docker Compose configuration
 - Refresh-token and token-revocation support
 - CI/CD automation

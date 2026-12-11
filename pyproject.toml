@@ -11,6 +11,8 @@ dependencies = [
     "fastapi",
     "uvicorn[standard]",
     "sqlalchemy",
+    "alembic",
+    "psycopg[binary]",
     "pydantic[email]",
     "pwdlib[argon2]",
     "PyJWT",
