@@ -123,3 +123,12 @@ The assignment specified Python 3.12. I chose Python 3.13.18 to develop and vali
 The project was developed and tested using Python 3.13.18, including the automated test suite and Docker deployment.
 
 I acknowledge that I did not separately validate compatibility with Python 3.12. The Dockerfile also uses Python 3.13 to maintain consistency between the development and deployment environments.
+
+## 12. Agent Build: TODO Tags
+
+The follow-on feature adds reusable, user-owned tags to TODOs. The implementation follows the existing FastAPI, SQLAlchemy, Pydantic, JWT, and pytest patterns. Its specification is in `spec_tags.md`.
+
+- **What went well:** the existing ownership/authentication boundaries made the feature scope clear, and the tag CRUD, assignment routes, and tests fit the current project structure.
+- **What needed review:** cross-user access had to be checked for tag listing, assignment, filtering, rename, and deletion, not only for TODO endpoints.
+- **Verification:** see the current pytest run and `tests/test_tags.py`; older coverage and deployment evidence files describe the earlier code state and have not been regenerated for this feature.
+- **Limitation:** the project currently initializes tables with `Base.metadata.create_all`; it does not have Alembic migrations. New tables are created at startup, but there is no versioned upgrade/downgrade path for controlled deployments.

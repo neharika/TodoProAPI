@@ -10,6 +10,8 @@ A secure, user-specific TODO management REST API built with FastAPI, SQLAlchemy,
 - User-specific TODO management
 - Create, read, update, and delete TODOs
 - Filter TODOs by completion status
+- Create and manage user-owned tags; assign multiple tags to TODOs
+- Filter TODOs by all supplied tags and view tag usage counts
 - Pagination with configurable limits
 - Sorting by creation date, update date, or title
 - Automated tests with pytest
@@ -47,6 +49,7 @@ todo-api/
 │       └── routers/
 │           ├── __init__.py
 │           ├── auth.py
+│           ├── tags.py
 │           └── todos.py
 ├── tests/
 ├── .dockerignore
@@ -137,6 +140,28 @@ All TODO endpoints require JWT Bearer authentication.
 | GET | `/todos/{todo_id}` | Retrieve a TODO | 200 |
 | PATCH | `/todos/{todo_id}` | Update a TODO | 200 |
 | DELETE | `/todos/{todo_id}` | Delete a TODO | 204 |
+
+### Tag Management
+
+All tag endpoints require JWT Bearer authentication. Tags belong to their creator, and users cannot view or assign another user's tags.
+
+| Method | Endpoint | Description | Success |
+|---|---|---|---|
+| POST | `/tags/` | Create a tag (name is trimmed and case-insensitively unique per user) | 201 |
+| GET | `/tags/` | List the user's tags with `todo_count` | 200 |
+| PATCH | `/tags/{tag_id}` | Rename a tag | 200 |
+| DELETE | `/tags/{tag_id}` | Delete a tag and its assignments | 204 |
+| PUT | `/todos/{todo_id}/tags/{tag_id}` | Assign a tag to a TODO (idempotent) | 200 |
+| DELETE | `/todos/{todo_id}/tags/{tag_id}` | Remove a TODO tag assignment | 204 |
+
+TODO responses include a `tags` array. Repeat the `tag` query parameter to match TODOs that have every requested tag:
+
+```bash
+curl "http://localhost:8000/todos/?tag=work&tag=urgent" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+See [spec_tags.md](spec_tags.md) for the complete feature requirements.
 
 
 ### Authentication Flow
@@ -282,7 +307,7 @@ Generate a coverage report:
 uv run pytest --cov=todo_api --cov-report=term-missing
 ```
 
-The project test suite currently achieves **96% code coverage**, with 23 passing tests.
+The project test suite has 29 passing tests, including tag CRUD, filtering, assignment, validation, and ownership coverage. The existing coverage evidence predates the tag feature and should be regenerated before citing a current coverage percentage.
 
 ## Docker Deployment
 
