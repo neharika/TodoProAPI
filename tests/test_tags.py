@@ -1,3 +1,8 @@
+from sqlalchemy import delete, func, select
+
+from todo_api.models import Todo, todo_tags
+
+
 def auth_headers(client, email):
     client.post("/auth/register", json={"email": email, "password": "TestPass123"})
     login = client.post("/auth/login", json={"email": email, "password": "TestPass123"})
@@ -68,3 +73,37 @@ def test_delete_tag_clears_assignments_and_checks_auth(client):
     assert client.get(f"/todos/{todo['id']}", headers=headers).json()["tags"] == []
     assert client.delete("/tags/999", headers=headers).status_code == 404
     assert client.post("/tags/", json={"name": "no auth"}).status_code == 401
+
+
+def test_sqlite_foreign_keys_are_enabled(sqlite_engine):
+    with sqlite_engine.connect() as connection:
+        enabled = connection.exec_driver_sql("PRAGMA foreign_keys").scalar_one()
+
+    assert enabled == 1
+
+
+def test_deleting_todo_removes_tag_association_rows(client, sqlite_engine):
+    headers = auth_headers(client, "todo-association-cascade@example.com")
+    todo = client.post("/todos/", json={"title": "Delete me"}, headers=headers).json()
+    tag = client.post("/tags/", json={"name": "cascade"}, headers=headers).json()
+    assigned = client.put(
+        f"/todos/{todo['id']}/tags/{tag['id']}",
+        headers=headers,
+    )
+    assert assigned.status_code == 200
+
+    with sqlite_engine.connect() as connection:
+        before_delete = connection.execute(
+            select(func.count()).select_from(todo_tags)
+        ).scalar_one()
+    assert before_delete == 1
+
+    # Use SQL directly to verify the database's ON DELETE CASCADE behavior.
+    with sqlite_engine.begin() as connection:
+        connection.execute(delete(Todo).where(Todo.id == todo["id"]))
+
+    with sqlite_engine.connect() as connection:
+        remaining = connection.execute(
+            select(func.count()).select_from(todo_tags)
+        ).scalar_one()
+    assert remaining == 0
